@@ -1,14 +1,4 @@
 __pycache__/
 *.pyc
-*.pyo
-*.bak
 .DS_Store
-
-app/gui_old*.py
-app/gui_before*.py
-app/gui_final_fixed.py
-app/gui_final.py
-app/gui_app.py
-app/gui_app.py.old
-app/gui_simple_working.py
-app/gui_test.py
+*.zip

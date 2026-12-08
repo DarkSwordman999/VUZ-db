@@ -1,15 +1,8 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-cd "$HOME/Desktop/DATA_BASE/VUZ/app" || exit 1
-
-if [ ! -f "gui.py" ] && [ -f "gui.py." ]; then
-    mv "gui.py." "gui.py"
+app_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 "$app_dir/app/gui.py" "$@"
 fi
-
-if [ ! -f "gui.py" ]; then
-    echo "Не найден app/gui.py"
-    exit 1
-fi
-
-python3 -m py_compile gui.py || exit 1
-python3 gui.py
+exec python "$app_dir/app/gui.py" "$@"
