@@ -102,19 +102,28 @@ SELECT code_module, code_presentation, count(*) AS enrollments,
        count(*) FILTER (WHERE final_result IN ('Pass', 'Distinction')) AS passed,
        count(*) FILTER (WHERE final_result = 'Withdrawn') AS withdrawn,
        round(100.0 * count(*) FILTER (WHERE final_result IN ('Pass', 'Distinction')) / count(*), 2)
-           AS pass_pct
+           AS pass_pct,
+       count(*) FILTER (WHERE final_result = 'Pass') AS pass,
+       count(*) FILTER (WHERE final_result = 'Distinction') AS distinction,
+       count(*) FILTER (WHERE final_result = 'Fail') AS failed
 FROM student_info
 GROUP BY code_module, code_presentation;
 
 CREATE OR REPLACE VIEW assessment_scores AS
 SELECT a.code_module, a.code_presentation, a.assessment_type,
-       count(s.score) AS scored_submissions, round(avg(s.score), 2) AS mean_score
+       count(s.score) FILTER (WHERE s.is_banked = 0) AS scored_submissions,
+       round(avg(s.score) FILTER (WHERE s.is_banked = 0), 2) AS mean_score,
+       count(s.score) FILTER (WHERE s.is_banked = 1) AS banked_scores,
+       round(avg(s.score) FILTER (WHERE s.is_banked = 1), 2) AS mean_banked_score
 FROM assessments AS a
 JOIN student_assessment AS s USING (id_assessment)
 GROUP BY a.code_module, a.code_presentation, a.assessment_type;
 
-CREATE OR REPLACE VIEW weekly_activity AS
+CREATE MATERIALIZED VIEW IF NOT EXISTS activity_by_week AS
 SELECT code_module, code_presentation, floor(date / 7.0)::integer AS week,
        count(DISTINCT id_student) AS active_students, sum(sum_click) AS clicks
 FROM student_vle
-GROUP BY code_module, code_presentation, floor(date / 7.0)::integer;
+GROUP BY code_module, code_presentation, floor(date / 7.0)::integer
+WITH NO DATA;
+
+CREATE OR REPLACE VIEW weekly_activity AS SELECT * FROM activity_by_week;
