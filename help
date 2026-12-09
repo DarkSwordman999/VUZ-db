@@ -14,6 +14,7 @@ VUZ-db · аналитика OULAD
   ./help modules          Показать результаты по запускам модулей
   ./help scores           Показать баллы за задания
   ./help activity         Показать активность по неделям
+  ./help engagement       Сопоставить раннюю активность с итогами модулей
   ./help app              Открыть приложение с экспортом CSV
   ./help test             Запустить автотесты в отдельной базе
 
@@ -55,6 +56,7 @@ case "$command_name" in
     modules) run_sql -c 'SELECT * FROM oulad.module_outcomes ORDER BY code_module, code_presentation' ;;
     scores) run_sql -c 'SELECT * FROM oulad.assessment_scores ORDER BY code_module, code_presentation, assessment_type' ;;
     activity) run_sql -c 'SELECT * FROM oulad.weekly_activity ORDER BY code_module, code_presentation, week' ;;
+    engagement) run_sql -c 'SELECT * FROM oulad.early_engagement ORDER BY code_module, code_presentation, activity_band' ;;
     app) exec bash "$root/run_app.sh" --database "$database" ;;
     test) cd "$root"; run_python -m unittest discover -s tests -v ;;
     *)

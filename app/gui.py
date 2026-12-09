@@ -15,6 +15,8 @@ REPORTS = (
      "SELECT * FROM oulad.assessment_scores ORDER BY code_module, code_presentation, assessment_type"),
     ("Активность по неделям",
      "SELECT * FROM oulad.weekly_activity ORDER BY code_module, code_presentation, week"),
+    ("Первые четыре недели",
+     "SELECT * FROM oulad.early_engagement ORDER BY code_module, code_presentation, activity_band"),
 )
 
 

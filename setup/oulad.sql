@@ -127,3 +127,37 @@ GROUP BY code_module, code_presentation, floor(date / 7.0)::integer
 WITH NO DATA;
 
 CREATE OR REPLACE VIEW weekly_activity AS SELECT * FROM activity_by_week;
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS early_engagement AS
+WITH early_clicks AS (
+    SELECT code_module, code_presentation, id_student, sum(sum_click) AS clicks
+    FROM student_vle
+    WHERE date >= 0 AND date < 28
+    GROUP BY code_module, code_presentation, id_student
+), cohort AS (
+    SELECT s.code_module, s.code_presentation, s.final_result,
+           CASE
+               WHEN coalesce(e.clicks, 0) = 0 THEN 0
+               WHEN e.clicks < 10 THEN 1
+               WHEN e.clicks < 50 THEN 2
+               ELSE 3
+           END AS activity_band
+    FROM student_info AS s
+    JOIN student_registration AS r USING (code_module, code_presentation, id_student)
+    JOIN courses AS c USING (code_module, code_presentation)
+    LEFT JOIN early_clicks AS e USING (code_module, code_presentation, id_student)
+    WHERE r.date_registration <= 0
+      AND (r.date_unregistration IS NULL OR r.date_unregistration > 28)
+      AND c.module_presentation_length > 28
+)
+SELECT code_module, code_presentation, activity_band,
+       CASE activity_band WHEN 0 THEN '0' WHEN 1 THEN '1-9'
+                          WHEN 2 THEN '10-49' ELSE '50+' END AS clicks_days_0_to_27,
+       count(*) AS enrollments,
+       count(*) FILTER (WHERE final_result IN ('Pass', 'Distinction')) AS passed,
+       count(*) FILTER (WHERE final_result = 'Withdrawn') AS withdrawn,
+       round(100.0 * count(*) FILTER (WHERE final_result IN ('Pass', 'Distinction')) / count(*), 2)
+           AS pass_pct
+FROM cohort
+GROUP BY code_module, code_presentation, activity_band
+WITH NO DATA;

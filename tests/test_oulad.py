@@ -90,6 +90,27 @@ class OuladTests(unittest.TestCase):
                           "WHERE id_student = 1")
         self.assertEqual(rows, [{"missing": "t"}])
 
+    def test_engagement_uses_day_28_cohort_and_keeps_zero_clicks(self):
+        extra_students = "".join(
+            f"AAA,2013J,{student},F,Region,A,?,0-35,0,60,N,Fail\n"
+            for student in (3, 4)
+        )
+        self.load({
+            "studentInfo.csv": FIXTURE["studentInfo.csv"] + extra_students,
+            "studentRegistration.csv": FIXTURE["studentRegistration.csv"]
+                + "AAA,2013J,3,0,?\nAAA,2013J,4,0,28\n",
+            "studentVle.csv": FIXTURE["studentVle.csv"]
+                + "AAA,2013J,1,1,0,9\nAAA,2013J,1,1,27,1\nAAA,2013J,1,1,28,100\n"
+                + "AAA,2013J,2,1,0,99\nAAA,2013J,4,1,0,99\n",
+        })
+        self.assertEqual(self.query(
+            "SELECT clicks_days_0_to_27 AS band, enrollments, passed "
+            "FROM oulad.early_engagement ORDER BY activity_band"
+        ), [
+            {"band": "0", "enrollments": "1", "passed": "0"},
+            {"band": "10-49", "enrollments": "1", "passed": "1"},
+        ])
+
     def test_invalid_archive_preserves_previous_data(self):
         self.load()
         cases = (

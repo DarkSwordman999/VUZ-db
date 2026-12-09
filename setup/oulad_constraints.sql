@@ -29,3 +29,4 @@ ALTER TABLE student_vle
     ADD CONSTRAINT activity_positive_clicks CHECK (sum_click > 0);
 
 REFRESH MATERIALIZED VIEW activity_by_week;
+REFRESH MATERIALIZED VIEW early_engagement;
