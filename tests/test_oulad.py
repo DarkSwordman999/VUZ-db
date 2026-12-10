@@ -1,5 +1,6 @@
 import csv
 import io
+import os
 import subprocess
 import sys
 import tempfile
@@ -48,7 +49,9 @@ class OuladTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.database = f"vuz_test_{uuid.uuid4().hex}"
-        run("createdb", "-w", cls.database)
+        tablespace = os.environ.get("VUZ_TEST_TABLESPACE")
+        options = ["--tablespace", tablespace] if tablespace else []
+        run("createdb", "-w", *options, cls.database)
         cls.addClassCleanup(run, "dropdb", "-w", cls.database)
 
     def setUp(self):
