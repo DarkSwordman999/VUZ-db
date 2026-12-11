@@ -72,7 +72,7 @@ createdb vuz_oulad
 
 ## Проверки
 
-`./help test` запускает тесты импорта, SQL-отчётов и отката при ошибке. Они создают отдельную временную базу. [GitHub Actions](https://github.com/DarkSwordman999/VUZ-db/actions) выполняет те же проверки на PostgreSQL 18.
+`./help test` запускает тесты импорта, SQL-отчётов и отката при ошибке. Они создают отдельную временную базу. [GitHub Actions](https://github.com/DarkSwordman999/VUZ-db/actions) выполняет те же проверки на PostgreSQL 18. [Конфигурация проверок](.github/AUTOMATION.md).
 
 ## Источник данных
 
